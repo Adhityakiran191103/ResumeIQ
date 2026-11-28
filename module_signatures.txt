@@ -1,0 +1,66 @@
+resume_analysis.contact_extractor
+clean_contact_text(text: str) -> str
+extract_contact_information(text: str, default_region: str | None = None) -> resume_analysis.schemas.ContactInformation
+extract_email(text: str) -> str | None
+extract_location(text: str) -> str | None
+extract_name(text: str) -> str | None
+extract_phone(text: str, default_region: str | None = None) -> str | None
+extract_social_links(text: str) -> dict[str, str | None]
+extract_urls(text: str) -> list[str]
+normalize_url(url: str) -> str
+urlparse(url, scheme='', allow_fragments=True)
+
+resume_analysis.skill_extractor
+extract_skills(text: str) -> list[resume_analysis.schemas.Skill]
+find_skill_matches(text: str, alias: str) -> list[str]
+normalize_skill_text(text: str) -> str
+
+resume_analysis.work_experience_extractor
+clean_line(line: str) -> str
+clean_resume_lines(text: str) -> list[str]
+extract_employment_dates(text: str) -> tuple[str | None, str | None, bool | None]
+extract_experience_technologies(text: str) -> list[str]
+extract_experiences(text: str) -> list[resume_analysis.schemas.Experience]
+extract_header_fields(header: str) -> tuple[str | None, str | None, str | None]
+is_achievement(line: str) -> bool
+
+resume_analysis.education_extractor
+clean_lines(text: str) -> list[str]
+extract_certification_dates(text: str) -> tuple[str | None, str | None]
+extract_certifications(text: str) -> list[resume_analysis.schemas.Certification]
+extract_credential_id(text: str) -> str | None
+extract_credential_url(text: str) -> str | None
+extract_degree(line: str) -> str | None
+extract_education_and_certifications(text: str) -> tuple[list[resume_analysis.schemas.Education], list[resume_analysis.schemas.Certification]]
+extract_education_dates(text: str) -> tuple[str | None, str | None]
+extract_education_records(text: str) -> list[resume_analysis.schemas.Education]
+extract_field_of_study(degree: str | None) -> str | None
+extract_grade(text: str) -> str | None
+extract_sections(lines: list[str]) -> dict[str, list[str]]
+is_degree_line(line: str) -> bool
+normalize_heading(line: str) -> str
+
+resume_analysis.project_extractor
+build_project(block: list[str]) -> resume_analysis.schemas.Project | None
+clean_line(line: str) -> str
+clean_lines(text: str) -> list[str]
+extract_project_technologies(text: str) -> list[str]
+extract_project_url(text: str) -> str | None
+extract_projects(text: str) -> list[resume_analysis.schemas.Project]
+extract_projects_and_achievements(text: str) -> tuple[list[resume_analysis.schemas.Project], list[str]]
+extract_relevant_sections(text: str) -> dict[str, list[str]]
+extract_standalone_achievements(text: str) -> list[str]
+is_achievement(line: str) -> bool
+normalize_heading(line: str) -> str
+split_project_blocks(lines: list[str]) -> list[list[str]]
+
+resume_analysis.contextual_analyzer
+Field(default: 'Any' = PydanticUndefined, *, default_factory: 'Callable[[], Any] | Callable[[dict[str, Any]], Any] | None' = PydanticUndefined, alias: 'str | None' = PydanticUndefined, alias_priority: 'int | None' = PydanticUndefined, validation_alias: 'str | AliasPath | AliasChoices | None' = PydanticUndefined, serialization_alias: 'str | None' = PydanticUndefined, title: 'str | None' = PydanticUndefined, field_title_generator: 'Callable[[str, FieldInfo], str] | None' = PydanticUndefined, description: 'str | None' = PydanticUndefined, examples: 'list[Any] | None' = PydanticUndefined, exclude: 'bool | None' = PydanticUndefined, exclude_if: 'Callable[[Any], bool] | None' = PydanticUndefined, discriminator: 'str | types.Discriminator | None' = PydanticUndefined, deprecated: 'Deprecated | str | bool | None' = PydanticUndefined, json_schema_extra: 'JsonDict | Callable[[JsonDict], None] | None' = PydanticUndefined, frozen: 'bool | None' = PydanticUndefined, validate_default: 'bool | None' = PydanticUndefined, repr: 'bool' = PydanticUndefined, init: 'bool | None' = PydanticUndefined, init_var: 'bool | None' = PydanticUndefined, kw_only: 'bool | None' = PydanticUndefined, pattern: 'str | re.Pattern[str] | None' = PydanticUndefined, strict: 'bool | None' = PydanticUndefined, coerce_numbers_to_str: 'bool | None' = PydanticUndefined, gt: 'annotated_types.SupportsGt | None' = PydanticUndefined, ge: 'annotated_types.SupportsGe | None' = PydanticUndefined, lt: 'annotated_types.SupportsLt | None' = PydanticUndefined, le: 'annotated_types.SupportsLe | None' = PydanticUndefined, multiple_of: 'float | None' = PydanticUndefined, allow_inf_nan: 'bool | None' = PydanticUndefined, max_digits: 'int | None' = PydanticUndefined, decimal_places: 'int | None' = PydanticUndefined, min_length: 'int | None' = PydanticUndefined, max_length: 'int | None' = PydanticUndefined, union_mode: "Literal['smart', 'left_to_right']" = PydanticUndefined, fail_fast: 'bool | None' = PydanticUndefined, **extra: 'Unpack[_EmptyKwargs]') -> 'Any'
+analyze_resume_context(text: str) -> resume_analysis.contextual_analyzer.ContextualAnalysisResult
+analyze_sentence(sentence: str) -> resume_analysis.contextual_analyzer.SentenceAnalysis
+build_skill_contexts(sentence_analyses: list[resume_analysis.contextual_analyzer.SentenceAnalysis]) -> list[resume_analysis.contextual_analyzer.SkillContext]
+classify_skill_usage(sentence: str) -> str
+extract_action_verbs(sentence: str) -> list[str]
+extract_contextual_skills(text: str) -> list[str]
+extract_measurable_outcomes(sentence: str) -> list[str]
+split_sentences(text: str) -> list[str]

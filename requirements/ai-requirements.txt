@@ -1,0 +1,26 @@
+
+# ==========================================
+# ResumeIQ - AI and Machine Learning Stack
+# Install in stages after hardware checks
+# ==========================================
+
+# Natural Language Processing
+spacy>=3.8,<4.0
+
+# Traditional Machine Learning
+scikit-learn>=1.5,<2.0
+
+# Numerical processing
+numpy>=1.26,<3.0
+
+# Data manipulation
+pandas>=2.2,<4.0
+
+# Deep Learning
+torch>=2.5,<3.0
+
+# Transformer-based semantic matching
+sentence-transformers>=3.3,<6.0
+
+# Vector similarity search
+faiss-cpu>=1.9,<2.0
