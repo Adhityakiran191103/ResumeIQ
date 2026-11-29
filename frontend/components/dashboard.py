@@ -234,10 +234,3 @@ def render_dashboard():
     render_optimization_steps()
 
     st.write("")
-
-    # Information message
-    st.info(
-        "ResumeIQ is designed to process your resume locally. "
-        "Actual ATS scores, skill matches and recommendations "
-        "will appear after backend integration in Phase 8."
-    )
