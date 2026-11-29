@@ -1,43 +1,44 @@
 
-# Python cache files
+# Python
 __pycache__/
 *.py[cod]
+*.pyd
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
 
-# Virtual environment
+# Virtual environments
 .venv/
 venv/
+env/
 
 # Environment variables and secrets
 .env
 .env.*
 !.env.example
+*.pem
+*.key
 
-# Jupyter Notebook
-.ipynb_checkpoints/
-
-# Testing and coverage
-.pytest_cache/
-.coverage
-htmlcov/
-
-# IDE configuration
+# IDE
 .vscode/
+.idea/
 
-# Uploaded user documents
-uploads/
-
-# Generated resumes and reports
-generated/
-
-# Downloaded datasets
-datasets/raw/
-
-# Downloaded AI models
-models/
-
-# Logs
+# Generated files
 *.log
+*.tmp
+*.docx
+*.pdf
 
-# Operating system files
+# Uploaded resumes and private documents
+uploads/
+user_data/
+private_data/
+
+# Operating system
 .DS_Store
 Thumbs.db
+
+# Coverage
+.coverage
+htmlcov/
