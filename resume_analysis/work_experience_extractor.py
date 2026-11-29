@@ -93,7 +93,6 @@ def clean_line(line: str) -> str:
 
     line = line.strip()
 
-    # Handles normal Unicode bullets and common mojibake variants.
     line = re.sub(
         r"^[\s\u2022\u25cf\u25aa\u25e6\u25ab\u00b7â€¢â—â–ªâ—¦*-]+",
         "",
@@ -249,7 +248,7 @@ def extract_company_location(header: str) -> tuple[str | None, str | None]:
 
 def extract_experiences(text: str) -> list[Experience]:
     """
-    Extract employment records from resume text.
+    Extract employment records from the EXPERIENCE section only.
 
     Supports both standalone date lines and dates appearing
     on the same line as company/location information.
@@ -260,11 +259,106 @@ def extract_experiences(text: str) -> list[Experience]:
     if not lines:
         return []
 
-    # Locate every line containing an employment date range.
+    experience_headings = {
+        "EXPERIENCE",
+        "WORK EXPERIENCE",
+        "PROFESSIONAL EXPERIENCE",
+        "EMPLOYMENT HISTORY",
+        "WORK HISTORY",
+        "CAREER EXPERIENCE",
+        "INTERNSHIP EXPERIENCE",
+    }
+
+    other_section_headings = {
+        "EDUCATION",
+        "EDUCATIONAL BACKGROUND",
+        "ACADEMIC BACKGROUND",
+        "ACADEMIC QUALIFICATIONS",
+        "QUALIFICATIONS",
+        "SKILLS",
+        "TECHNICAL SKILLS",
+        "CORE SKILLS",
+        "PROJECTS",
+        "PERSONAL PROJECTS",
+        "CERTIFICATIONS",
+        "CERTIFICATES",
+        "PROFESSIONAL CERTIFICATIONS",
+        "LICENSES",
+        "LICENSES AND CERTIFICATIONS",
+        "ACHIEVEMENTS",
+        "AWARDS",
+        "PUBLICATIONS",
+        "LANGUAGES",
+        "INTERESTS",
+        "SUMMARY",
+        "PROFESSIONAL SUMMARY",
+        "PROFILE",
+        "REFERENCES",
+    }
+
+    def normalize_heading(line: str) -> str:
+        return re.sub(r"[:\s]+$", "", line.strip()).upper()
+
+    normalized_lines = [
+        normalize_heading(line)
+        for line in lines
+    ]
+
+    # Locate the beginning of the experience section.
+    experience_start = next(
+        (
+            index
+            for index, heading in enumerate(normalized_lines)
+            if heading in experience_headings
+        ),
+        None,
+    )
+
+    if experience_start is not None:
+
+        # Stop at the next recognized section.
+        section_end = next(
+            (
+                index
+                for index in range(experience_start + 1, len(lines))
+                if (
+                    normalized_lines[index] in other_section_headings
+                    or normalized_lines[index] in experience_headings
+                )
+            ),
+            len(lines),
+        )
+
+        search_start = experience_start + 1
+
+    else:
+
+        # Avoid extracting education dates as employment dates
+        # when the resume has no explicit experience heading.
+        education_headings = {
+            "EDUCATION",
+            "EDUCATIONAL BACKGROUND",
+            "ACADEMIC BACKGROUND",
+            "ACADEMIC QUALIFICATIONS",
+            "QUALIFICATIONS",
+        }
+
+        if any(
+            heading in education_headings
+            for heading in normalized_lines
+        ):
+            return []
+
+        # Backward-compatible fallback for resumes without
+        # recognizable section headings.
+        search_start = 0
+        section_end = len(lines)
+
+    # Find dates only inside the experience section.
     date_indexes = [
         index
-        for index, line in enumerate(lines)
-        if DATE_PATTERN.search(line)
+        for index in range(search_start, section_end)
+        if DATE_PATTERN.search(lines[index])
     ]
 
     experiences = []
@@ -281,15 +375,11 @@ def extract_experiences(text: str) -> list[Experience]:
         next_date_index = (
             date_indexes[position + 1]
             if position + 1 < len(date_indexes)
-            else len(lines)
+            else section_end
         )
 
-        # --------------------------------------------------
-        # CASE A: Company and dates appear on the same line.
-        # Example:
-        # UNIQ Technologies, Chennai, India Nov 2024 - Dec 2024
-        # --------------------------------------------------
-
+        # CASE A:
+        # Company and dates appear on the same line.
         if date_match.start() > 0:
 
             header = date_line[:date_match.start()].strip()
@@ -313,18 +403,13 @@ def extract_experiences(text: str) -> list[Experience]:
                     job_title = possible_title
                     body_start += 1
 
-        # --------------------------------------------------
-        # CASE B: Header and date are on separate lines.
-        # Example:
-        # Software Engineer | ABC Technologies | Paris
-        # Jan 2023 - Present
-        # --------------------------------------------------
-
+        # CASE B:
+        # Header and date are on separate lines.
         else:
 
             header = (
                 lines[date_index - 1]
-                if date_index > 0
+                if date_index > search_start
                 else ""
             )
 
@@ -334,10 +419,7 @@ def extract_experiences(text: str) -> list[Experience]:
 
             body_start = date_index + 1
 
-        # --------------------------------------------------
         # Extract responsibilities and achievements.
-        # --------------------------------------------------
-
         body_lines = lines[body_start:next_date_index]
 
         responsibilities = []
@@ -347,13 +429,11 @@ def extract_experiences(text: str) -> list[Experience]:
 
             if is_achievement(line):
                 achievements.append(line)
+
             else:
                 responsibilities.append(line)
 
-        # --------------------------------------------------
         # Extract dates and technologies.
-        # --------------------------------------------------
-
         start_date, end_date, is_current = (
             extract_employment_dates(date_line)
         )
@@ -375,10 +455,7 @@ def extract_experiences(text: str) -> list[Experience]:
             record_text
         )
 
-        # --------------------------------------------------
         # Build validated Experience model.
-        # --------------------------------------------------
-
         experience = Experience(
             job_title=job_title,
             company=company,

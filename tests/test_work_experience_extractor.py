@@ -183,3 +183,26 @@ def test_evidence_is_preserved():
     result = extract_experiences(resume_text)
 
     assert "Built data pipelines" in result[0].evidence
+
+def test_education_is_not_extracted_as_work_experience():
+    resume_text = """
+    EDUCATION
+
+    MSc Data Science | EURECOM | France
+    September 2025 - Present
+
+    BCA | ABC College | India
+    June 2021 - May 2024
+
+    PROFESSIONAL EXPERIENCE
+
+    AI Intern | UNIQ Technologies | Chennai
+    November 2024 - December 2024
+    Developed machine learning applications using Python.
+    """
+
+    result = extract_experiences(resume_text)
+
+    assert len(result) == 1
+    assert result[0].job_title == "AI Intern"
+    assert result[0].company == "UNIQ Technologies"
